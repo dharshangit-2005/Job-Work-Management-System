@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "./index.css";
 
 type Order = {
@@ -21,6 +21,11 @@ const initialOrders: Order[] = [
 
 function App() {
   const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [newOrderId, setNewOrderId] = useState("");
+const [newOrderName, setNewOrderName] = useState("");
+const [newOrderVendor, setNewOrderVendor] = useState("");
+const [newOrderQty, setNewOrderQty] = useState("");
+const [orderMessage, setOrderMessage] = useState("");
   
 const [history, setHistory] = useState<
   {
@@ -289,6 +294,42 @@ function addSubcontractor() {
         {active === "Orders" && !selectedOrder && (
           <div style={{ background: "white", padding: 25, marginTop: 30, borderRadius: 12 }}>
             <h2>All Job Work Orders</h2>
+            <div style={{ background: "#f8fafc", padding: 15, borderRadius: 10, marginBottom: 20 }}>
+  <h3>Add New Order</h3>
+
+  <input
+    placeholder="Order ID"
+    value={newOrderId}
+    onChange={(e) => setNewOrderId(e.target.value)}
+    style={{ padding: 10, margin: 5 }}
+  />
+
+  <input
+    placeholder="Item Name"
+    value={newOrderName}
+    onChange={(e) => setNewOrderName(e.target.value)}
+    style={{ padding: 10, margin: 5 }}
+  />
+
+  <input
+    placeholder="Subcontractor"
+    value={newOrderVendor}
+    onChange={(e) => setNewOrderVendor(e.target.value)}
+    style={{ padding: 10, margin: 5 }}
+  />
+
+  <input
+    type="number"
+    placeholder="Quantity"
+    value={newOrderQty}
+    onChange={(e) => setNewOrderQty(e.target.value)}
+    style={{ padding: 10, margin: 5 }}
+  />
+
+  <button onClick={addOrder}>Add Order</button>
+
+  {orderMessage && <p>{orderMessage}</p>}
+</div>
             
             <input placeholder="Search order..." value={search} onChange={e => setSearch(e.target.value)}
               style={{ padding: 12, width: "100%", maxWidth: 400, margin: "20px 0", border: "1px solid #ccc", borderRadius: 8 }} />
