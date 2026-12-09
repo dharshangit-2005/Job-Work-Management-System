@@ -24,8 +24,12 @@ const initialSubs = [
 ];
 
 function App() {
+  const [adminName, setAdminName] = useState(() => {
+  return localStorage.getItem("adminName") || "Admin";
+});
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [active, setActive] = useState("Dashboard");
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -212,42 +216,45 @@ function addSubcontractor() {
   setSubAddress("");
   setSubMessage("Subcontractor added successfully!");
 }
+  
   const inputStyle: React.CSSProperties = {
-    padding: "12px 14px",
-    border: "1px solid #e5e2ec",
-    borderRadius: 9,
-    width: "100%",
-    outline: "none",
-    background: "#ffffff",
-    marginTop: 7
-  };
-
-  const primaryButton: React.CSSProperties = {
-    padding: "12px 20px",
-    background: "#7654d6",
-    color: "white",
-    border: 0,
-    borderRadius: 8,
-    fontWeight: 650,
-    cursor: "pointer"
-  };
-
-  const panel: React.CSSProperties = {
+  padding: "12px 14px",
+  border: "1px solid #d8e0eb",
+  borderRadius: 7,
+  width: "100%",
+  outline: "none",
   background: "#ffffff",
-  borderRadius: 15,
-  padding: 24,
-  border: "1px solid #e9e7ef",
-  marginTop: 22,
-  color: "#292832"
+  color: "#243247",
+  marginTop: 7
 };
 
-  const labelStyle: React.CSSProperties = {
-    display: "block",
-    marginTop: 15,
-    fontSize: 13,
-    fontWeight: 600,
-    color: "#777681"
-  };
+const primaryButton: React.CSSProperties = {
+  padding: "11px 18px",
+  background: "#2457a7",
+  color: "white",
+  border: 0,
+  borderRadius: 7,
+  fontWeight: 600,
+  cursor: "pointer"
+};
+
+const panel: React.CSSProperties = {
+  background: "#ffffff",
+  borderRadius: 10,
+  padding: 22,
+  border: "1px solid #e1e7ef",
+  marginTop: 22,
+  color: "#243247"
+};
+
+const labelStyle: React.CSSProperties = {
+  display: "block",
+  marginTop: 15,
+  fontSize: 13,
+  fontWeight: 500,
+  color: "#53647a"
+};
+
 
   const navItems = [
     { name: "Dashboard", icon: "▦" },
@@ -261,248 +268,374 @@ function addSubcontractor() {
     <div className="app-layout">
       
 <style>{`
-  * { box-sizing: border-box; }
+  
 
-  .app-layout {
-    display: flex;
-    min-height: 100vh;
-    background: #fafafa;
-    color: #262626;
-  }
+* {
+  box-sizing: border-box;
+}
 
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f7fb;
+  color: #243247;
+}
+
+.sidebar {
+  width: 245px;
+  flex-shrink: 0;
+  background: #142b4a;
+  padding: 25px 15px;
+  color: #fff;
+}
+
+.brand {
+  font-size: 21px;
+  font-weight: 750;
+  padding: 0 12px;
+  letter-spacing: -1px;
+  color: #fff;
+}
+
+.brand span {
+  color: #78b5ff;
+}
+
+.side-sub {
+  color: #9aadc5;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+  padding: 7px 12px 38px;
+}
+
+.nav-title {
+  color: #91a5bf;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 12px;
+  letter-spacing: 1.3px;
+}
+
+.nav-button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  border: 1px solid transparent;
+  color: #c0cede;
+  background: transparent;
+  padding: 11px 13px;
+  border-radius: 7px;
+  margin: 4px 0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  transition: .18s ease;
+}
+
+.nav-button:hover {
+  background: #203d61;
+  color: #fff;
+}
+
+.nav-button.active {
+  background: #28558b;
+  border-color: #3d6da4;
+  color: #fff;
+}
+
+.nav-icon {
+  font-size: 17px;
+  width: 22px;
+  text-align: center;
+}
+
+.main-area {
+  flex: 1;
+  min-width: 0;
+  padding: 32px 38px;
+  background: #f4f7fb;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e1e7ef;
+}
+
+.muted {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #172b45;
+  margin: 0 0 7px;
+  letter-spacing: -.6px;
+}
+
+.profile {
+  background: #fff;
+  border: 1px solid #e1e7ef;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #263b56;
+  display: flex;
+  align-items: center;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.stat-card {
+  background: #fff;
+  padding: 21px;
+  border-radius: 9px;
+  border: 1px solid #e1e7ef;
+  min-width: 0;
+  box-shadow: 0 2px 7px #24324708;
+  transition: .2s ease;
+}
+
+.stat-card:hover {
+  border-color: #a9c5e8;
+  transform: translateY(-2px);
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+.stat-value {
+  font-size: 30px;
+  font-weight: 700;
+  margin-top: 18px;
+  color: #172b45;
+  letter-spacing: -1px;
+}
+
+.stat-label {
+  color: #718096;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.section-heading {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 7px;
+  color: #243b59;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 18px;
+  background: #fff;
+  border: 1px solid #e1e7ef;
+  border-radius: 9px;
+}
+
+.data-table {
+  width: 100%;
+  min-width: 700px;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th {
+  padding: 14px 13px;
+  color: #65758b;
+  background: #f7f9fc;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 15px 13px;
+  border-bottom: 1px solid #edf0f5;
+  color: #53647a;
+  white-space: nowrap;
+}
+
+.data-table td b {
+  color: #243b59;
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+  background: #f7faff;
+}
+
+.status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.progress {
+  background: #fff4dc;
+  color: #a66a08;
+}
+
+.done {
+  background: #e3f6eb;
+  color: #23834d;
+}
+
+.late {
+  background: #ffebeb;
+  color: #c43f4c;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.field {
+  min-width: 0;
+}
+
+.message {
+  margin-top: 15px;
+  font-size: 13px;
+  color: #23834d;
+}
+
+.secondary-button {
+  padding: 9px 14px;
+  border: 1px solid #d8e0eb;
+  background: #fff;
+  border-radius: 7px;
+  color: #2457a7;
+  font-size: 12px;
+  font-weight: 600;
+  transition: .18s ease;
+}
+
+.secondary-button:hover {
+  background: #edf4ff;
+  border-color: #a9c5e8;
+}
+
+select option {
+  background: #fff;
+  color: #243247;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #3975c5 !important;
+  box-shadow: 0 0 0 2px #3975c522;
+}
+
+@media(max-width: 900px) {
   .sidebar {
-    width: 252px;
-    background: #ffffff;
-    border-right: 1px solid #e8e8ee;
-    color: #262626;
-    padding: 26px 16px;
-    flex-shrink: 0;
-  }
-
-  .brand {
-    font-size: 23px;
-    font-weight: 750;
-    padding: 0 12px;
-    letter-spacing: -1px;
-    color: #262626;
-  }
-  .brand span { color: #7654d6; }
-  .side-sub {
-    color: #8a8993;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 1.35px;
-    padding: 7px 12px 38px;
-  }
-  .nav-title {
-    color: #9998a1;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 12px;
-    letter-spacing: 1.4px;
-  }
-  .nav-button {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    width: 100%;
-    border: 1px solid transparent;
-    color: #666570;
-    background: transparent;
-    padding: 12px 13px;
-    border-radius: 9px;
-    margin: 4px 0;
-    text-align: left;
-    font-size: 13px;
-    font-weight: 500;
-    transition: .18s ease;
-  }
-  .nav-button:hover {
-    background: #f5f3fc;
-    color: #5b3db5;
-  }
-  .nav-button.active {
-    background: #f0ebff;
-    border-color: #e4dcff;
-    color: #6846c6;
-    font-weight: 650;
-  }
-  .nav-icon {
-    font-size: 18px;
-    width: 22px;
-    text-align: center;
+    width: 190px;
   }
 
   .main-area {
-    flex: 1;
-    min-width: 0;
-    padding: 34px 38px;
-    background: #fafafa;
-  }
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    padding-bottom: 22px;
-    border-bottom: 1px solid #e8e8ee;
-  }
-  .muted { color: #85848e; font-size: 13px; line-height: 1.6; }
-  .page-title {
-    font-size: 27px;
-    font-weight: 700;
-    color: #262626;
-    margin: 0 0 7px;
-    letter-spacing: -1px;
-  }
-  .profile {
-    background: #ffffff;
-    border: 1px solid #e7e5ee;
-    padding: 10px 15px;
-    border-radius: 9px;
-    font-size: 13px;
-    color: #55535f;
+    padding: 24px 18px;
   }
 
   .stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 17px;
-    margin-top: 26px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .stat-card {
-    background: #ffffff;
-    padding: 21px;
-    border-radius: 12px;
-    border: 1px solid #e9e7ef;
-    min-width: 0;
-    box-shadow: 0 3px 12px rgba(30, 25, 55, .035);
-    transition: border-color .2s, transform .2s, box-shadow .2s;
-  }
-  .stat-card:hover {
-    border-color: #cfc2f5;
-    transform: translateY(-2px);
-    box-shadow: 0 7px 18px rgba(75, 55, 130, .08);
-    }
-  .stat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .stat-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    font-size: 19px;
-  }
-  .stat-value {
-    font-size: 31px;
-    font-weight: 750;
-    margin-top: 18px;
-    color: #262626;
-    letter-spacing: -1px;
-  }
-  .stat-label { color: #777681; font-size: 13px; font-weight: 500; }
+}
 
-  .section-heading {
-    font-size: 16px;
-    font-weight: 650;
-    margin-bottom: 7px;
-    color: #292832;
-    letter-spacing: -.25px;
+@media(max-width: 600px) {
+  .app-layout {
+    display: block;
   }
-  .table-wrap {
-    overflow-x: auto;
-    margin-top: 18px;
-    background: #ffffff;
-    border: 1px solid #e9e7ef;
-    border-radius: 10px;
-  }
-  .data-table {
+
+  .sidebar {
     width: 100%;
-    min-width: 700px;
-    text-align: left;
-    border-collapse: collapse;
-    font-size: 13px;
+    padding: 15px;
+    border-bottom: 1px solid #d8e0eb;
   }
-  .data-table th {
-    padding: 14px 13px;
-    color: #85838e;
-    background: #f8f7fb;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .75px;
-    white-space: nowrap;
-  }
-  .data-table td {
-    padding: 15px 13px;
-    border-bottom: 1px solid #f0eff3;
-    color: #55535f;
-    white-space: nowrap;
-  }
-  .data-table td b { color: #292832; font-weight: 650; }
-  .data-table tr:last-child td { border-bottom: 0; }
-  .data-table tbody tr { transition: background .16s ease; }
-  .data-table tbody tr:hover { background: #faf9fd; }
 
-  .status {
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .1px;
+  .side-sub {
+    padding-bottom: 10px;
   }
-  .progress { background: #fff4df; color: #a56b12; }
-  .done { background: #e8f7ee; color: #23834d; }
-  .late { background: #ffebed; color: #c34350; }
+
+  .nav-title {
+    display: none;
+  }
+
+  .nav-list {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+  }
+
+  .nav-button {
+    width: auto;
+    flex-shrink: 0;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .main-area {
+    padding: 20px 14px;
+  }
+
+  .stats {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 14px;
+  }
+
+  .stat-value {
+    font-size: 25px;
+  }
 
   .form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
+    grid-template-columns: 1fr;
   }
-  .field { min-width: 0; }
-  .message {
-    margin-top: 15px;
-    font-size: 13px;
-    color: #23834d;
+
+  .page-title {
+    font-size: 23px;
   }
-  .secondary-button {
-    padding: 9px 14px;
-    border: 1px solid #e3def0;
-    background: #f7f5fc;
-    border-radius: 7px;
-    color: #6846c6;
-    font-size: 12px;
-    font-weight: 650;
-    transition: .18s ease;
-  }
-  .secondary-button:hover {
-    background: #eee9fb;
-    border-color: #cfc2f5;
-    color: #5435ad;
-  }
-  select option { background: #ffffff; color: #262626; }
-      .sidebar { width: 190px; }
-    .main-area { padding: 24px 18px; }
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media(max-width: 600px) {
-    .app-layout { display: block; }
-    .sidebar { width: 100%; padding: 15px; border-right: 0; border-bottom: 1px solid #e8e8ee; }
-    .brand { font-size: 20px; }
-    .side-sub { padding-bottom: 10px; }
-    .nav-title { display: none; }
-    .nav-list { display: flex; overflow-x: auto; gap: 5px; }
-    .nav-button { width: auto; flex-shrink: 0; padding: 10px; font-size: 12px; }
-    .main-area { padding: 20px 14px; }
-    .stats { gap: 10px; }
-    .stat-card { padding: 14px; }
-    .stat-value { font-size: 25px; }
-    .form-grid { grid-template-columns: 1fr; }
-    .page-title { font-size: 23px; }
-  }
+}
+
 `}</style>
 
 
@@ -524,11 +657,41 @@ function addSubcontractor() {
           ))}
         </div>
 
-        <div style={{ marginTop: 55, padding: 14, background: "#f0ebff", borderRadius: 12 }}>
-          <div style={{ fontSize: 12, color: "#7654d6" }}>WORKSPACE</div>
-          <p style={{ fontWeight: 700, marginTop: 8 }}>Job Work Manager</p>
-          <p style={{ fontSize: 11, color: "#85848e", marginTop: 5 }}>Manage your daily operations</p>
-        </div>
+        
+<div style={{
+  marginTop: 55,
+  padding: 15,
+  background: "#203d61",
+  border: "1px solid #36577e",
+  borderRadius: 9
+}}>
+  <div style={{
+    fontSize: 10,
+    color: "#9ecaff",
+    fontWeight: 700,
+    letterSpacing: 1
+  }}>
+    WORKSPACE
+  </div>
+
+  <p style={{
+    fontWeight: 600,
+    marginTop: 10,
+    color: "#ffffff",
+    fontSize: 13
+  }}>
+    Job Work Manager
+  </p>
+
+  <p style={{
+    fontSize: 11,
+    color: "#b7c9df",
+    marginTop: 6
+  }}>
+    Manage your daily operations
+  </p>
+</div>
+
       </aside>
 
       <main className="main-area">
@@ -537,10 +700,105 @@ function addSubcontractor() {
             <h1 className="page-title">
               {selectedOrder ? "Order Details" : active === "Dashboard" ? "Dashboard Overview" : active}
             </h1>
-            <p className="muted">Welcome back! Here's what's happening with your business.</p>
+            
+<p className="muted">
+  Welcome back! Here's your job work operations overview.
+</p>
+
           </div>
-          <div className="profile">♙ &nbsp; Admin &nbsp;⌄</div>
-        </div>
+          <div style={{ position: "relative" }}>
+  <button
+    className="profile"
+    onClick={() => setShowProfileMenu(!showProfileMenu)}
+    style={{ cursor: "pointer" }}
+  >
+    <span style={{
+      display: "inline-grid",
+      placeItems: "center",
+      width: 27,
+      height: 27,
+      borderRadius: 7,
+      background: "#e7effb",
+      color: "#2457a7",
+      marginRight: 8,
+      fontWeight: 700
+    }}>A</span>
+    Dharshan
+  </button>
+
+  {showProfileMenu && (
+    <div style={{
+      position: "absolute",
+      top: "115%",
+      right: 0,
+      width: 210,
+      background: "#ffffff",
+      border: "1px solid #e1e7ef",
+      borderRadius: 9,
+      padding: 12,
+      boxShadow: "0 8px 24px #142b4a20",
+      zIndex: 100
+    }}>
+      <div style={{ padding: 10 }}>
+  <p style={{ fontWeight: 700, color: "#243247" }}>
+  {adminName || "Admin"}
+</p>
+
+  <label style={{
+    display: "block",
+    fontSize: 12,
+    color: "#718096",
+    marginTop: 12
+  }}>
+    Admin Name
+  </label>
+
+  <input
+    value={adminName}
+   onChange={(e) => {
+  setAdminName(e.target.value);
+  localStorage.setItem("adminName", e.target.value);
+}}
+    placeholder="Enter your name"
+    style={{
+      width: "100%",
+      padding: 9,
+      marginTop: 6,
+      border: "1px solid #d8e0eb",
+      borderRadius: 6,
+      color: "#243247",
+      background: "#fff"
+    }}
+  />
+
+  <p style={{ fontSize: 12, color: "#718096", marginTop: 10 }}>
+    Role: Administrator
+  </p>
+</div>
+      <hr style={{ border: 0, borderTop: "1px solid #e1e7ef" }} />
+      <button
+        onClick={() => {
+          setShowProfileMenu(false);
+          alert("Logout feature will be connected when authentication is added.");
+        }}
+        style={{
+          width: "100%",
+          padding: 10,
+          marginTop: 8,
+          border: 0,
+          borderRadius: 6,
+          background: "#fff1f1",
+          color: "#c43f4c",
+          textAlign: "left",
+          fontWeight: 600
+        }}
+      >
+        Logout
+      </button>
+    </div>
+  )}
+</div>
+</div>
 
         {active === "Dashboard" && !selectedOrder && (
           <>
