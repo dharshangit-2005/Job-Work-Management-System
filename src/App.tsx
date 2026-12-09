@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "./index.css";
 
@@ -95,10 +94,9 @@ function App() {
       setMessage(`Only ${order.qty - order.dispatched} quantity can be dispatched.`);
       return;
     }
-
-    setOrders(previous => previous.map(o =>
+     setOrders(previous => previous.map(o =>
       o.id === dispatchOrder ? { ...o, dispatched: o.dispatched + quantity } : o
-    ));
+      ));
 
     setHistory(previous => [...previous, {
       id: Date.now(),
@@ -169,91 +167,78 @@ function App() {
   }
 
   function addOrder() {
-    if (!newOrderId.trim() || !newOrderName.trim() || !newOrderVendor.trim() || !newOrderQty) {
-      setOrderMessage("Please fill all fields.");
-      return;
-    }
-
-    const quantity = Number(newOrderQty);
-
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      setOrderMessage("Enter valid quantity.");
-      return;
-    }
-    if (orders.some(o => o.id === newOrderId.trim())) {
-      setOrderMessage("Order ID already exists.");
-      return;
-    }
-
-    setOrders(previous => [...previous, {
-      id: newOrderId.trim(),
-      name: newOrderName,
-      vendor: newOrderVendor,
-      qty: quantity,
-      dispatched: 0,
-      returned: 0,
-      status: "In Progress"
-    }]);
-
-    setNewOrderId("");
-    setNewOrderName("");
-    setNewOrderVendor("");
-    setNewOrderQty("");
-    setOrderMessage("New order added successfully!");
+  if (!newOrderId.trim() || !newOrderName.trim() || !newOrderVendor.trim() || !newOrderQty.trim()) {
+    setOrderMessage("Please fill all fields.");
+    return;
   }
 
-  function addSubcontractor() {
-    if (!subName.trim() || !subContact.trim() || !subPhone.trim() || !subAddress.trim()) {
-      setSubMessage("Please fill all fields.");
-      return;
-    }
-    if (!/^\d{10}$/.test(subPhone)) {
-      setSubMessage("Enter a valid 10-digit phone number.");
-      return;
-    }
+  const newOrder: Order = {
+    id: newOrderId,
+    name: newOrderName,
+    vendor: newOrderVendor,
+    qty: Number(newOrderQty),
+    dispatched: 0,
+    returned: 0,
+    status: "In Progress"
+  };
 
-    setSubcontractors(previous => [...previous, {
+  setOrders(previous => [...previous, newOrder]);
+  setNewOrderId("");
+  setNewOrderName("");
+  setNewOrderVendor("");
+  setNewOrderQty("");
+  setOrderMessage("Order added successfully!");
+}
+function addSubcontractor() {
+  if (!subName.trim() || !subContact.trim() || !subPhone.trim() || !subAddress.trim()) {
+    setSubMessage("Please fill all fields.");
+    return;
+  }
+
+  setSubcontractors(previous => [
+    ...previous,
+    {
       id: Date.now(),
       name: subName,
       contact: subContact,
       phone: subPhone,
       address: subAddress
-    }]);
+    }
+  ]);
 
-    setSubName("");
-    setSubContact("");
-    setSubPhone("");
-    setSubAddress("");
-    setSubMessage("Subcontractor added successfully!");
-  }
-
+  setSubName("");
+  setSubContact("");
+  setSubPhone("");
+  setSubAddress("");
+  setSubMessage("Subcontractor added successfully!");
+}
   const inputStyle: React.CSSProperties = {
     padding: "12px 14px",
-    border: "1px solid #e2e8f0",
+    border: "1px solid #e5e2ec",
     borderRadius: 9,
     width: "100%",
     outline: "none",
-    background: "#fff",
+    background: "#ffffff",
     marginTop: 7
   };
 
   const primaryButton: React.CSSProperties = {
     padding: "12px 20px",
-    background: "#315efb",
+    background: "#7654d6",
     color: "white",
     border: 0,
-    borderRadius: 9,
-    fontWeight: 600,
+    borderRadius: 8,
+    fontWeight: 650,
     cursor: "pointer"
   };
 
   const panel: React.CSSProperties = {
-  background: "#151c2c",
+  background: "#ffffff",
   borderRadius: 15,
   padding: 24,
-  border: "1px solid #26354d",
+  border: "1px solid #e9e7ef",
   marginTop: 22,
-  color: "#e2e8f0"
+  color: "#292832"
 };
 
   const labelStyle: React.CSSProperties = {
@@ -261,7 +246,7 @@ function App() {
     marginTop: 15,
     fontSize: 13,
     fontWeight: 600,
-    color: "#475569"
+    color: "#777681"
   };
 
   const navItems = [
@@ -273,107 +258,253 @@ function App() {
   ];
 
   return (
-    <div className="app-layout">#0b1f3a
-      <style>{`
-        * { box-sizing: border-box; }
-        body { background: #eff6ff; }
-        .app-layout { display:flex; min-height:100vh; background:#080b12; color:#e2e8f0; }
-        .sidebar { width:245px; background:#0b1f3a; color:white; padding:27px 17px; flex-shrink:0; }
-        .brand { font-size:23px; font-weight:800; padding:0 12px; }
-        .brand span { color:#7dd3fc; }
-        .side-sub { color:#a5b4d0; font-size:12px; padding:5px 12px 35px; }
-        .nav-title { color:#8193b5; font-size:10px; font-weight:700; padding:12px; letter-spacing:1.5px; }
-        .nav-button { display:flex; align-items:center; gap:13px; width:100%; border:0; color:#cbd5e1; background:transparent; padding:13px 14px; border-radius:10px; margin:5px 0; text-align:left; font-size:14px; }
-        .nav-button:hover,.nav-button.active { background:#2563eb; color:white; }
-        .nav-icon { font-size:19px; width:22px; text-align:center; }
-        .main-area { flex:1; min-width:0; padding:30px 35px;background:#080b12; }
-        .topbar { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; }
-        .muted { color:#94a3b8; font-size:13px; }
-        .page-title { font-size:26px; font-weight:750; color:#7dd3fc; margin:0 0 6px; }
-        .profile {
-  background:#151c2c;
-  border:1px solid #26354d;
-  padding:9px 14px;
-  border-radius:12px;
-  font-size:13px;
-  color:#e2e8f0;
-}
-        .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:28px; }
-        .stat-card { background:#151c2c; padding:22px; border-radius:15px; border:1px solid #26354d; min-width:0; }
-        .stat-top { display:flex; justify-content:space-between; align-items:center; }
-        .stat-icon { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:20px; }
-        .stat-value { font-size:29px; font-weight:750; margin-top:18px; color:#7dd3fc; }
-        .stat-label { color:#cbd5e1; font-size:13px; }
-        .section-heading { font-size:17px; font-weight:700; margin-bottom:7px;  color:#e2e8f0;}
-        .table-wrap { overflow-x:auto; margin-top:18px; }
-        .data-table { width:100%; min-width:700px; text-align:left; border-collapse:collapse; font-size:13px; }
-        .data-table th {
-  padding:14px 12px;
-  color:#7dd3fc;
-  background:#1e293b;
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:.5px;
-}
-        .data-table td {
-  padding:16px 12px;
-  border-bottom:1px solid #26354d;
-  color:#e2e8f0;
-}
-        .data-table tr:last-child td { border-bottom:0; }
-        .status { display:inline-block; padding:6px 10px; border-radius:20px; font-size:11px; font-weight:700; }
-        .progress { background:#fff4df; color:#c17a12; }
-        .done { background:#dcfce7; color:#16834a; }
-        .late { background:#fee2e2; color:#dc2626; }
-        .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
-        .field { min-width:0; }
-        .message { margin-top:15px; font-size:13px; color:#16834a; }
-        .secondary-button {
-  padding:10px 15px;
-  border:1px solid #334155;
-  background:#1e293b;
-  border-radius:8px;
-  color:#7dd3fc;
-  font-weight:600;
-}
-input, select, textarea {
-  background:#151c2c !important;
-  color:#e2e8f0 !important;
-  border:1px solid #334155 !important;
-  border-radius:8px;
-  padding:10px;
-}
+    <div className="app-layout">
+      
+<style>{`
+  * { box-sizing: border-box; }
 
-input::placeholder,
-textarea::placeholder {
-  color:#94a3b8;
-}
+  .app-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #fafafa;
+    color: #262626;
+  }
 
-input:focus,
-select:focus,
-textarea:focus {
-  outline:2px solid #2563eb;
-}
-        @media(max-width:850px) {
-          .sidebar { width:190px; }
-          .main-area { padding:24px 18px; }
-          .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
-        }
-        @media(max-width:600px) {
-          .app-layout { display:block; }
-          .sidebar { width:100%; padding:15px; }
-          .brand { font-size:20px; }
-          .side-sub { padding-bottom:10px; }
-          .nav-title { display:none; }
-          .nav-list { display:flex; overflow-x:auto; gap:5px; }
-          .nav-button { width:auto; flex-shrink:0; padding:10px; font-size:12px; }
-          .main-area { padding:20px 14px; }
-          .stats { gap:10px; }
-          .stat-card { padding:15px; }
-          .stat-value { font-size:24px; }
-          .form-grid { grid-template-columns:1fr; }
-        }
-      `}</style>
+  .sidebar {
+    width: 252px;
+    background: #ffffff;
+    border-right: 1px solid #e8e8ee;
+    color: #262626;
+    padding: 26px 16px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    font-size: 23px;
+    font-weight: 750;
+    padding: 0 12px;
+    letter-spacing: -1px;
+    color: #262626;
+  }
+  .brand span { color: #7654d6; }
+  .side-sub {
+    color: #8a8993;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.35px;
+    padding: 7px 12px 38px;
+  }
+  .nav-title {
+    color: #9998a1;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 12px;
+    letter-spacing: 1.4px;
+  }
+  .nav-button {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    border: 1px solid transparent;
+    color: #666570;
+    background: transparent;
+    padding: 12px 13px;
+    border-radius: 9px;
+    margin: 4px 0;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+    transition: .18s ease;
+  }
+  .nav-button:hover {
+    background: #f5f3fc;
+    color: #5b3db5;
+  }
+  .nav-button.active {
+    background: #f0ebff;
+    border-color: #e4dcff;
+    color: #6846c6;
+    font-weight: 650;
+  }
+  .nav-icon {
+    font-size: 18px;
+    width: 22px;
+    text-align: center;
+  }
+
+  .main-area {
+    flex: 1;
+    min-width: 0;
+    padding: 34px 38px;
+    background: #fafafa;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e8e8ee;
+  }
+  .muted { color: #85848e; font-size: 13px; line-height: 1.6; }
+  .page-title {
+    font-size: 27px;
+    font-weight: 700;
+    color: #262626;
+    margin: 0 0 7px;
+    letter-spacing: -1px;
+  }
+  .profile {
+    background: #ffffff;
+    border: 1px solid #e7e5ee;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    color: #55535f;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-top: 26px;
+  }
+  .stat-card {
+    background: #ffffff;
+    padding: 21px;
+    border-radius: 12px;
+    border: 1px solid #e9e7ef;
+    min-width: 0;
+    box-shadow: 0 3px 12px rgba(30, 25, 55, .035);
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .stat-card:hover {
+    border-color: #cfc2f5;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(75, 55, 130, .08);
+    }
+  .stat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+  }
+  .stat-value {
+    font-size: 31px;
+    font-weight: 750;
+    margin-top: 18px;
+    color: #262626;
+    letter-spacing: -1px;
+  }
+  .stat-label { color: #777681; font-size: 13px; font-weight: 500; }
+
+  .section-heading {
+    font-size: 16px;
+    font-weight: 650;
+    margin-bottom: 7px;
+    color: #292832;
+    letter-spacing: -.25px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 18px;
+    background: #ffffff;
+    border: 1px solid #e9e7ef;
+    border-radius: 10px;
+  }
+  .data-table {
+    width: 100%;
+    min-width: 700px;
+    text-align: left;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th {
+    padding: 14px 13px;
+    color: #85838e;
+    background: #f8f7fb;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .75px;
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #f0eff3;
+    color: #55535f;
+    white-space: nowrap;
+  }
+  .data-table td b { color: #292832; font-weight: 650; }
+  .data-table tr:last-child td { border-bottom: 0; }
+  .data-table tbody tr { transition: background .16s ease; }
+  .data-table tbody tr:hover { background: #faf9fd; }
+
+  .status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1px;
+  }
+  .progress { background: #fff4df; color: #a56b12; }
+  .done { background: #e8f7ee; color: #23834d; }
+  .late { background: #ffebed; color: #c34350; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+  .field { min-width: 0; }
+  .message {
+    margin-top: 15px;
+    font-size: 13px;
+    color: #23834d;
+  }
+  .secondary-button {
+    padding: 9px 14px;
+    border: 1px solid #e3def0;
+    background: #f7f5fc;
+    border-radius: 7px;
+    color: #6846c6;
+    font-size: 12px;
+    font-weight: 650;
+    transition: .18s ease;
+  }
+  .secondary-button:hover {
+    background: #eee9fb;
+    border-color: #cfc2f5;
+    color: #5435ad;
+  }
+  select option { background: #ffffff; color: #262626; }
+      .sidebar { width: 190px; }
+    .main-area { padding: 24px 18px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media(max-width: 600px) {
+    .app-layout { display: block; }
+    .sidebar { width: 100%; padding: 15px; border-right: 0; border-bottom: 1px solid #e8e8ee; }
+    .brand { font-size: 20px; }
+    .side-sub { padding-bottom: 10px; }
+    .nav-title { display: none; }
+    .nav-list { display: flex; overflow-x: auto; gap: 5px; }
+    .nav-button { width: auto; flex-shrink: 0; padding: 10px; font-size: 12px; }
+    .main-area { padding: 20px 14px; }
+    .stats { gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-value { font-size: 25px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .page-title { font-size: 23px; }
+  }
+`}</style>
+
 
       <aside className="sidebar">
         <div className="brand">Job<span>Work.</span></div>
@@ -393,10 +524,10 @@ textarea:focus {
           ))}
         </div>
 
-        <div style={{ marginTop: 55, padding: 14, background: "#243765", borderRadius: 12 }}>
-          <div style={{ fontSize: 12, color: "#bfdbfe" }}>WORKSPACE</div>
+        <div style={{ marginTop: 55, padding: 14, background: "#f0ebff", borderRadius: 12 }}>
+          <div style={{ fontSize: 12, color: "#7654d6" }}>WORKSPACE</div>
           <p style={{ fontWeight: 700, marginTop: 8 }}>Job Work Manager</p>
-          <p style={{ fontSize: 11, color: "#a5b4d0", marginTop: 5 }}>Manage your daily operations</p>
+          <p style={{ fontSize: 11, color: "#85848e", marginTop: 5 }}>Manage your daily operations</p>
         </div>
       </aside>
 
@@ -415,10 +546,10 @@ textarea:focus {
           <>
             <div className="stats">
               {[
-                { label: "Total Orders", value: totalOrders, icon: "▤", color: "#e9efff", text: "#315efb" },
-                { label: "In Progress", value: inProgress, icon: "◷", color: "#fff1d9", text: "#d18a19" },
-                { label: "Completed", value: completed, icon: "✓", color: "#dcfce7", text: "#159653" },
-                { label: "Overdue", value: overdue, icon: "!", color: "#fee2e2", text: "#dc4545" }
+                { label: "Total Orders", value: totalOrders, icon: "▤", color: "#d8c9ff", text: "#bba2ff" },
+                { label: "In Progress", value: inProgress, icon: "◷", color: "#f2d7a5", text: "#e8bd76" },
+                { label: "Completed", value: completed, icon: "✓", color: "#b5e8c9", text: "#7bd6a2" },
+                { label: "Overdue", value: overdue, icon: "!", color: "#f2b8bd", text: "#f18e98" }
               ].map(card => (
                 <div className="stat-card" key={card.label}>
                   <div className="stat-top">
@@ -427,42 +558,56 @@ textarea:focus {
                   </div>
                   <div className="stat-value">{card.value}</div>
                   <p className="muted" style={{ marginTop: 5 }}>Current records</p>
-                </div>
-              ))}
-            </div>
+                          </div>
+        ))}
+      </div>
 
-            <div style={panel}>
-              <div className="topbar">
-                <div>
-                  <h2 className="section-heading">Recent Job Work Orders</h2>
-                  <p className="muted">Overview of your latest orders</p>
-                </div>
-                <button style={primaryButton} onClick={() => navigate("Orders")}>View All Orders →</button>
-              </div>
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead><tr><th>Order ID</th><th>Item Name</th><th>Subcontractor</th><th>Quantity</th><th>Status</th><th>Action</th></tr></thead>
-                  <tbody>
-                    {orders.slice(0, 5).map(o => (
-                      <tr key={o.id}>
-                        <td><b>{o.id}</b></td><td>{o.name}</td><td>{o.vendor}</td><td>{o.qty}</td>
-                        <td><span className={`status ${o.status === "Completed" ? "done" : o.status === "Overdue" ? "late" : "progress"}`}>{o.status}</span></td>
-                        <td><button className="secondary-button" onClick={() => setSelectedOrder(o)}>View</button></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+      <div style={panel}>
+  <div className="table-wrap">
+    <table className="data-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Item Name</th>
+          <th>Subcontractor</th>
+          <th>Quantity</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.slice(0, 5).map(o => (
+          <tr key={o.id}>
+            <td><b>{o.id}</b></td>
+            <td>{o.name}</td>
+            <td>{o.vendor}</td>
+            <td>{o.qty}</td>
+            <td>
+              <span className={`status ${o.status === "Completed" ? "done" : o.status === "Overdue" ? "late" : "progress"}`}>
+                {o.status}
+              </span>
+            </td>
+            <td>
+              <button className="secondary-button" onClick={() => setSelectedOrder(o)}>
+                View
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
 
-            <div style={panel}>
-              <h2 className="section-heading">Quick Actions</h2>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 16 }}>
-                <button style={primaryButton} onClick={() => navigate("Orders")}>+ Add New Order</button>
-                <button className="secondary-button" onClick={() => navigate("Dispatch")}>+ New Dispatch</button>
-                <button className="secondary-button" onClick={() => navigate("Returns")}>+ New Return</button>
-              </div>
-            </div>
+<div style={panel}>
+  <h2 className="section-heading">Quick Actions</h2>
+  <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 16 }}>
+    <button style={primaryButton} onClick={() => navigate("Orders")}>+ Add New Order</button>
+    <button className="secondary-button" onClick={() => navigate("Dispatch")}>+ New Dispatch</button>
+    <button className="secondary-button" onClick={() => navigate("Returns")}>+ New Return</button>
+  </div>
+</div>
+
           </>
         )}
 
@@ -531,9 +676,9 @@ textarea:focus {
             </div>
             <div style={{ marginTop: 25 }}>
               <h3 className="section-heading">Order History Timeline</h3>
-              {history.filter(h => h.orderId === selectedOrder.id).length === 0 ? <p className="muted" style={{ marginTop: 12 }}>No history available yet.</p> :
+               {history.filter(h => h.orderId === selectedOrder.id).length === 0 ? <p className="muted" style={{ marginTop: 12 }}>No history available yet.</p> :
                 history.filter(h => h.orderId === selectedOrder.id).map(h => (
-                  <div key={h.id} style={{ padding: 15, marginTop: 12, borderLeft: "3px solid #315efb", background: "#f8faff", borderRadius: 8 }}>
+                  <div key={h.id} style={{ padding: 15, marginTop: 12, borderLeft: "3px solid #9274d2", background: "#f7f5fc", borderRadius: 8 }}>
                     <b>{h.type}</b><p style={{ marginTop: 7 }}>{h.details}</p>
                     <p className="muted" style={{ marginTop: 5 }}>Quantity: {h.quantity} · Date: {h.date}</p>
                   </div>
@@ -549,7 +694,7 @@ textarea:focus {
             <label style={labelStyle}>Select Order</label>
             <select style={inputStyle} value={dispatchOrder} onChange={e => setDispatchOrder(e.target.value)}>
               {orders.map(o => <option key={o.id} value={o.id}>{o.id} - {o.name}</option>)}
-            </select>
+              </select>
             <label style={labelStyle}>Dispatch Quantity</label>
             <input type="number" min="1" style={inputStyle} placeholder="Enter quantity" value={dispatchQty} onChange={e => setDispatchQty(e.target.value)} />
             <label style={labelStyle}>Dispatch Date</label>
